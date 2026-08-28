@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고양이 토스트 가게 🐱🍞</title>
+    <style>
+        :root {
+            --bg-color: #FFF9E6;
+            --card-bg: #FFFFFF;
+            --primary-color: #F4A261;
+            --primary-hover: #E76F51;
+            --accent-color: #E9C46A;
+            --text-color: #4A3E3D;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(233, 196, 106, 0.3);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            border: 4px solid var(--accent-color);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-top: 0;
+            color: var(--primary-hover);
+        }
+
+        .cat-area {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .cat-avatar {
+            font-size: 80px;
+            line-height: 1;
+            margin-bottom: 10px;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+
+        .speech-bubble {
+            position: relative;
+            background: #FFF3CD;
+            border: 3px solid var(--accent-color);
+            border-radius: 20px;
+            padding: 15px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: keep-all;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 15px 15px 0;
+            border-style: solid;
+            border-color: var(--accent-color) transparent;
+            display: block;
+            width: 0;
+        }
+
+        .step-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background-color: #FFFDF5;
+            border: 3px solid #FFE8A3;
+            border-radius: 16px;
+            padding: 15px 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+        }
+
+        .option-btn span {
+            font-size: 32px;
+        }
+
+        .option-btn:hover {
+            background-color: #FFE8A3;
+        }
+
+        .option-btn.selected {
+            background-color: var(--accent-color);
+            border-color: var(--primary-color);
+            transform: scale(1.03);
+        }
+
+        .toast-result {
+            font-size: 100px;
+            cursor: pointer;
+            user-select: none;
+            margin: 20px 0;
+            display: inline-block;
+            transition: transform 0.1s;
+        }
+
+        .toast-result:active {
+            transform: scale(1.15);
+        }
+
+        .action-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--primary-hover);
+            transition: all 0.1s;
+            width: 100%;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .action-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .action-btn:disabled {
+            background-color: #CCCCCC;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐱 고양이 토스트 가게 🍞</h1>
+    
+    <div class="cat-area">
+        <div class="speech-bubble" id="speechBubble">야옹! 토스트 주문할래!</div>
+        <div class="cat-avatar" id="catAvatar">🐱</div>
+    </div>
+
+    <div id="selectionArea">
+        <div class="step-title" id="stepTitle">빵을 선택해줘!</div>
+        <div class="options-grid" id="optionsGrid"></div>
+    </div>
+
+    <div id="resultArea" class="hidden">
+        <div class="toast-result" id="toastDisplay" onclick="catHeart()">🥪</div>
+        <p style="font-size: 16px; color: #888;">👆 토스트를 터치해보세요!</p>
+    </div>
+
+    <button class="action-btn" id="nextBtn" onclick="nextStep()" disabled>다음으로</button>
+</div>
+
+<script>
+    const cats = ['🐱', '😸', '😻', '😽', '😾', '🙀'];
+    let catIndex = 0;
+
+    const menuData = {
+        bread: [
+            { name: '식빵', emoji: '🍞' },
+            { name: '크루아상', emoji: '🥐' },
+            { name: '베이글', emoji: '🥯' },
+            { name: '바게트', emoji: '🥖' }
+        ],
+        sauce: [
+            { name: '딸기잼', emoji: '🍓' },
+            { name: '버터', emoji: '🧈' },
+            { name: '초코잼', emoji: '🍫' },
+            { name: '꿀', emoji: '🍯' }
+        ],
+        topping: [
+            { name: '치즈', emoji: '🧀' },
+            { name: '계란', emoji: '🍳' },
+            { name: '아보카도', emoji: '🥑' },
+            { name: '베이컨', emoji: '🥓' }
+        ]
+    };
+
+    let currentStep = 0; // 0: 시작, 1: 빵, 2: 소스, 3: 토핑, 4: 완성
+    let selection = { bread: null, sauce: null, topping: null };
+
+    const speechBubble = document.getElementById('speechBubble');
+    const catAvatar = document.getElementById('catAvatar');
+    const stepTitle = document.getElementById('stepTitle');
+    const optionsGrid = document.getElementById('optionsGrid');
+    const selectionArea = document.getElementById('selectionArea');
+    const resultArea = document.getElementById('resultArea');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function initStore() {
+        currentStep = 0;
+        selection = { bread: null, sauce: null, topping: null };
+        catAvatar.innerText = cats[catIndex % cats.length];
+        speechBubble.innerText = "야옹! 나만의 맞춤 토스트 만들어줘!";
+        
+        selectionArea.classList.remove('hidden');
+        resultArea.classList.add('hidden');
+        
+        nextBtn.innerText = "주문 받기";
+        nextBtn.disabled = false;
+        optionsGrid.innerHTML = '';
+        stepTitle.innerText = "버튼을 눌러 주문을 시작하세요!";
+    }
+
+    function renderOptions(type) {
+        optionsGrid.innerHTML = '';
+        const items = menuData[type];
+
+        items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span>${item.emoji}</span>${item.name}`;
+            
+            if (selection[type] === item.name) {
+                btn.classList.add('selected');
+            }
+
+            btn.onclick = () => {
+                selection[type] = item.name;
+                document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                nextBtn.disabled = false;
+            };
+
+            optionsGrid.appendChild(btn);
+        });
+    }
+
+    function nextStep() {
+        currentStep++;
+
+        if (currentStep === 1) {
+            speechBubble.innerText = "맛있는 빵을 골라줘!";
+            stepTitle.innerText = "1단계: 빵 선택";
+            nextBtn.innerText = "다음 (소스 선택)";
+            nextBtn.disabled = true;
+            renderOptions('bread');
+        } else if (currentStep === 2) {
+            speechBubble.innerText = "어떤 소스를 바를까?";
+            stepTitle.innerText = "2단계: 소스 선택";
+            nextBtn.innerText = "다음 (토핑 선택)";
+            nextBtn.disabled = true;
+            renderOptions('sauce');
+        } else if (currentStep === 3) {
+            speechBubble.innerText = "마지막으로 토핑을 올려줘!";
+            stepTitle.innerText = "3단계: 토핑 선택";
+            nextBtn.innerText = "토스트 완성하기!";
+            nextBtn.disabled = true;
+            renderOptions('topping');
+        } else if (currentStep === 4) {
+            showResult();
+        } else if (currentStep === 5) {
+            catIndex++;
+            initStore();
+        }
+    }
+
+    function showResult() {
+        selectionArea.classList.add('hidden');
+        resultArea.classList.remove('hidden');
+        
+        speechBubble.innerText = `와! 최고야! (${selection.bread} + ${selection.sauce} + ${selection.topping})`;
+        nextBtn.innerText = "다음 고양이 손님 받기 🐱";
+        nextBtn.disabled = false;
+    }
+
+    function catHeart() {
+        speechBubble.innerText = "💕 야옹~ 너무 맛있어! 하트 뿅! 💕";
+        catAvatar.style.transform = "scale(1.2)";
+        setTimeout(() => {
+            catAvatar.style.transform = "scale(1)";
+        }, 200);
+    }
+
+    // 처음 실행
+    initStore();
+</script>
+
+</body>
+</html>
